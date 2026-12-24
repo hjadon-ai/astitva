@@ -1,6 +1,7 @@
 import { ShieldCheck, ArrowRight } from 'lucide-react';
 import { PageHeader, Surface } from './ui';
 import { homeFeatures } from './homeFeatures';
+import { LobbyCard, useLobbyAccess } from './FamilyLobby';
 
 function HomeImage({ name, alt, eager = false, className = '' }) {
   const square = name === 'family-connections' || name === 'family-everyday';
@@ -23,10 +24,12 @@ export function PublicHomeSections({ runtime }) {
     <div className="home-benefits"><Surface><HomeImage name="family-connections" alt="Illustrated relationships across three generations."/><h3>Family connections</h3><p>Build your family relationships and invite members to accept their place in the family.</p></Surface><Surface><HomeImage name="family-everyday" alt="Illustrated grandparents, parents and children enjoying shared everyday moments."/><h3>Everyday management</h3><p>Keep meals and finances organized with the tools enabled for your account.</p></Surface><Surface><ShieldCheck aria-hidden="true"/><h3>Sharing you control</h3><p>Family membership does not automatically share private data. Choose who can view your Diet or Finance information.</p></Surface></div>
   </section><section id="privacy" className="content-section home-privacy"><div><p className="eyebrow">Private by choice</p><h2>Connection starts with consent.</h2></div><div><p>A family invitation connects an account only after it is accepted. Sharing is optional and can be revoked.</p>{runtime?.environment==='production' && <p>Production signup requires an invitation. Use the invited email address when creating your account.</p>}</div></section><section className="content-section home-vision"><div className="section-heading"><p className="eyebrow">Looking ahead</p><h2>More happy days, together.</h2><p>A vision for family life. The concept below includes ideas for future features, not a list of everything available today.</p></div><figure><HomeImage name="family-vision" alt="Future family-life concept with labels for events, planning, responsibilities, memories and staying connected."/><figcaption>Concept illustration. Events, shared responsibilities and photo memories are future ideas; availability follows each feature's approval and release.</figcaption></figure></section></>;
 }
-export default function SignedInHome({ user, runtime }) {
+export default function SignedInHome({ user, runtime, apiRequest }) {
   const access=homeFeatures(user.features,runtime);
+  const lobby = useLobbyAccess(apiRequest, user.id, access.family);
   return <section className={`profile-content home-page${access.family ? ' home-with-family' : ''}`} id="profile">
     <PageHeader eyebrow="Workspace / Home" title={`Welcome, ${user.name}.`} description="A place for your family and the everyday things that matter."/>
+    {lobby === true && <LobbyCard/>}
     <p><a className="button button-secondary" href="/about-astitva.html">Discover Astitva <ArrowRight size={18} aria-hidden="true"/></a></p>
     <Surface className="profile-card"><div><p className="eyebrow">Your account</p><h2>{user.name}</h2><p>{user.email}</p></div><span>Signed in</span></Surface>
     {access.family && <Surface className="home-family-card"><div><p className="eyebrow">Your family</p><h2>Keep your family connected.</h2><p>Manage members, invitations and the information you choose to share.</p><a className="button button-primary" href="#family">Open Family <ArrowRight size={18} aria-hidden="true"/></a></div><FamilyIllustration/></Surface>}

@@ -1,0 +1,43 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const express = require('express');
+const Session = require('../src/models/Session');
+const InvitedEmail = require('../src/models/InvitedEmail');
+const { Person, Unit, Membership } = require('../src/models/FamilyUnit');
+
+test('the lobby access API requires a verified session and an enrolled household membership', async t => {
+  const token = 'a'.repeat(64);
+  const unitId = 'b'.repeat(24);
+  const before = process.env.FAMILY_LOBBY_UNIT_ID;
+  t.after(() => {
+    if (before === undefined) delete process.env.FAMILY_LOBBY_UNIT_ID;
+    else process.env.FAMILY_LOBBY_UNIT_ID = before;
+  });
+  const user = { _id: 'c'.repeat(24), email: 'fixture@example.test', emailVerifiedAt: new Date() };
+  let expired = false, member = true, active = true, feature = true;
+  t.mock.method(Session, 'findOne', () => ({ populate: async () => expired ? null : { userId: user } }));
+  t.mock.method(InvitedEmail, 'findOne', async () => ({ family: feature }));
+  t.mock.method(Unit, 'exists', async q => active && q._id === unitId && q.state === 'ACTIVE');
+  t.mock.method(Person, 'findOne', q => ({ select: () => ({ lean: async () => q.userId === user._id ? { _id: 'fixture-person' } : null }) }));
+  t.mock.method(Membership, 'exists', async q => member && q.unitId === unitId && q.personId === 'fixture-person');
+  const app = express();
+  app.use('/api/family', require('../src/routes/family'));
+  const server = app.listen(0, '127.0.0.1');
+  await new Promise(resolve => server.once('listening', resolve));
+  t.after(() => new Promise(resolve => server.close(resolve)));
+  const url = 'http://127.0.0.1:' + server.address().port + '/api/family/lobby/access';
+  const get = () => fetch(url, { headers: { Authorization: 'Bearer ' + token } });
+  assert.equal((await fetch(url)).status, 401);
+  delete process.env.FAMILY_LOBBY_UNIT_ID;
+  assert.equal((await get()).status, 403);
+  process.env.FAMILY_LOBBY_UNIT_ID = unitId;
+  const allowed = await get();
+  assert.equal(allowed.status, 200);
+  assert.match(allowed.headers.get('cache-control'), /no-store/);
+  assert.deepEqual(await allowed.json(), { allowed: true });
+  member = false; assert.equal((await get()).status, 403); member = true;
+  active = false; assert.equal((await get()).status, 403); active = true;
+  user.emailVerifiedAt = null; assert.equal((await get()).status, 403); user.emailVerifiedAt = new Date();
+  feature = false; assert.equal((await get()).status, 403); feature = true;
+  expired = true; assert.equal((await get()).status, 401);
+});

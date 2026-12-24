@@ -1,6 +1,7 @@
 import { readApiJson } from './apiResponse';
 import { useSharedWorkspace } from './SharedWorkspace.jsx';
 import SignedInHome, { PublicHomeIntro, PublicHomeSections } from './HomeContent';
+import FamilyLobby from './FamilyLobby';
 import { disableWebNotifications, setWebNotificationsAllowed } from './webNotifications';
 import { useEffect, useState } from 'react';
 import { ArrowLeft, LogIn, Mail, UserPlus } from 'lucide-react';
@@ -403,7 +404,7 @@ function Profile({ user, onLogout, runtime, onExpired, onUserRefresh }) {
     <AppShell page={shared.page} user={user} runtime={runtime} onLogout={onLogout} sharedModules={shared.selected ? shared.modules : undefined} workspaceControls={shared.controls}>
       {shared.notice}
       {shared.selected ? shared.content : <>
-      {page === 'settings' ? <Settings user={user} runtime={runtime} apiRequest={apiRequest} onLogout={onLogout} onExpired={onExpired} onUserRefresh={onUserRefresh} /> : page === 'diet' ? <Diet apiRequest={apiRequest} /> : page === 'finance' ? <Finance apiRequest={apiRequest} runtime={runtime} /> : page === 'family' ? <Family apiRequest={apiRequest} features={user.features} /> : page === 'chat' ? <Chat apiRequest={apiRequest} webNotificationsEnabled={user.webNotificationsEnabled} /> : <SignedInHome user={user} runtime={runtime} />}
+      {page === 'settings' ? <Settings user={user} runtime={runtime} apiRequest={apiRequest} onLogout={onLogout} onExpired={onExpired} onUserRefresh={onUserRefresh} /> : page === 'diet' ? <Diet apiRequest={apiRequest} /> : page === 'finance' ? <Finance apiRequest={apiRequest} runtime={runtime} /> : page === 'family' ? <Family apiRequest={apiRequest} features={user.features} /> : page === 'chat' ? <Chat apiRequest={apiRequest} webNotificationsEnabled={user.webNotificationsEnabled} /> : <SignedInHome user={user} runtime={runtime} apiRequest={apiRequest} />}
       </>}
     </AppShell>
   );
@@ -482,5 +483,6 @@ export default function App() {
   }
   if (!user) return <PublicHome onAuthenticated={setUser} runtime={runtime} />;
   if (!user.emailVerified) return <VerificationRequired user={user} onLogout={logout} runtime={runtime} />;
+  if (location.pathname === '/entrance' || location.pathname === '/entrance/') return <FamilyLobby user={user} apiRequest={apiRequest} />;
   return <Profile user={user} onLogout={logout} runtime={runtime} onExpired={expireSession} onUserRefresh={refreshUser} />;
 }

@@ -71,6 +71,8 @@ For copyable prompts and the review-to-merge workflow, see [Efficient feature wo
 
 | F051 | [MCP meal logging](diet/F051-mcp-meal-logging.md) | Review | `feature/F051-mcp-meal-logging` | Not created |
 
+| F056 | [Invite-only Family Office Lobby](family/F056-invite-only-lobby.md) | Review | `feature/F056-family-lobby` | Not created |
+
 ## Rules
 
 - Create a feature document from `FEATURE_TEMPLATE.md` before implementation.
