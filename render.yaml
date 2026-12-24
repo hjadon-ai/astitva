@@ -9,7 +9,7 @@ services:
     autoDeploy: false
     envVars:
       - key: NODE_VERSION
-        value: 22.20.0
+        value: 22.24.0
       - key: ASTITVA_ENV
         value: production
       - key: ADMIN_EMAILS
