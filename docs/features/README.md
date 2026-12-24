@@ -79,6 +79,8 @@ For copyable prompts and the review-to-merge workflow, see [Efficient feature wo
 | F054 | [Daily, weekly and monthly calorie deficit report](diet/F054-period-calorie-deficit-report.md) | Review | `feature/F054-period-calorie-deficit-report` | Not created |
 
 | F055 | [MCP water, meal deletion, deficit reports and targets](diet/F055-mcp-water-and-meal-deletion.md) | Review | `feature/F055-mcp-water-meal-delete` | Not created |
+| F056 | [Invite-only Family Office Lobby](family/F056-invite-only-lobby.md) | Review | `feature/F056-family-lobby` | Not created |
+
 
 ## Rules
 

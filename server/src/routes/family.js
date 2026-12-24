@@ -47,6 +47,15 @@ router.use(async (request, response, next) => {
   next();
 });
 router.use(requireFeature('family'));
+router.get('/lobby/access', async (request, response, next) => {
+  response.set('Cache-Control', 'private, no-store');
+  try {
+    const allowed = await require('../services/familyLobbyAccess')
+      .canEnterLobby(request.familyUser._id, process.env.FAMILY_LOBBY_UNIT_ID);
+    if (!allowed) return response.status(403).json({ allowed: false });
+    response.json({ allowed: true });
+  } catch (error) { next(error); }
+});
 router.use(require('./familyUnits'));
 // Normalized unit identities/relationships are changed only through transactional F035 APIs.
 router.use(async (request, response, next) => {
